@@ -159,11 +159,32 @@ class SandboxViewModel: ObservableObject {
     // MARK: - Private Methods
     
     private func observeCircuitChanges() {
-        // ノードや接続の変更を監視してヒントシステムを更新
+        // CircuitViewModelの変更を監視してSandboxViewModelにも通知を転送
         circuitViewModel.objectWillChange.sink { [weak self] _ in
             guard let self = self else { return }
             DispatchQueue.main.async {
+                // SandboxViewModelにも変更を通知
+                self.objectWillChange.send()
+                // ヒントシステムを更新
                 self.hintSystem.analyzeCircuit(nodes: self.nodes, connections: self.connections)
+            }
+        }
+        .store(in: &cancellables)
+        
+        // UIInteractionViewModelの変更も監視
+        uiInteractionViewModel.objectWillChange.sink { [weak self] _ in
+            guard let self = self else { return }
+            DispatchQueue.main.async {
+                self.objectWillChange.send()
+            }
+        }
+        .store(in: &cancellables)
+        
+        // PersistenceViewModelの変更も監視
+        persistenceViewModel.objectWillChange.sink { [weak self] _ in
+            guard let self = self else { return }
+            DispatchQueue.main.async {
+                self.objectWillChange.send()
             }
         }
         .store(in: &cancellables)
