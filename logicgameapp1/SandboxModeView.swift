@@ -135,10 +135,7 @@ struct SandboxModeView: View {
                                 viewModel.cancelConnection()
                             } else {
                                 // 通常時は選択解除
-                                viewModel.selectedNodes.removeAll()
-                                for i in viewModel.nodes.indices {
-                                    viewModel.nodes[i].isSelected = false
-                                }
+                                viewModel.circuitViewModel.clearSelection()
                                 // 背景タップで接続選択もリセット
                                 viewModel.resetConnectionSelection()
                             }

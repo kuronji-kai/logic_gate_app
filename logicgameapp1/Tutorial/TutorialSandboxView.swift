@@ -49,7 +49,7 @@ struct TutorialSandboxView: View {
                                     viewModel.cancelConnection()
                                 } else {
                                     // 通常時は選択解除
-                                    viewModel.selectedNodes.removeAll()
+                                    viewModel.circuitViewModel.clearSelection()
                                 }
                             }
                         
