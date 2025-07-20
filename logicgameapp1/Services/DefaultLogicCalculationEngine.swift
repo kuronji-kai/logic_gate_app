@@ -1,15 +1,45 @@
 import Foundation
 
+/**
+ * LogicCalculationEngineプロトコルのデフォルト実装
+ *
+ * 論理回路の状態計算、循環参照検出、構造的検証を実行します。
+ * 反復計算により安定状態を求め、最大反復回数で無限ループを防止します。
+ *
+ * 策略パターンを使用してLogicGateFactoryと連携し、
+ * 各論理ゲートの計算ロジックを抽象化しています。
+ */
 class DefaultLogicCalculationEngine: LogicCalculationEngine {
+    /// 論理ゲートの策略を提供するファクトリー
     private let factory: LogicGateFactory
+    /// 循環参照防止のための最大反復回数
     private let maxIterations: Int
     
+    /**
+     * DefaultLogicCalculationEngineの初期化
+     *
+     * - Parameters:
+     *   - factory: 論理ゲートの計算戦略を提供するファクトリー
+     *   - maxIterations: 循環参照防止のための最大反復回数
+     */
     init(factory: LogicGateFactory = LogicGateFactoryRegistry.shared.factory(), 
          maxIterations: Int = 100) {
         self.factory = factory
         self.maxIterations = maxIterations
     }
     
+    /**
+     * 回路内の全ノードの出力状態を計算
+     *
+     * 入力ノードの状態を起点として、接続情報に基づいて全ての論理ゲートの出力を反復計算します。
+     * 各反復で状態が変化しなくなるまで繰り返し、安定状態を求めます。
+     * 最大反復回数に達した場合は循環参照とみなして計算を終了します。
+     *
+     * - Parameters:
+     *   - nodes: 計算対象のノード配列
+     *   - connections: ノード間の接続情報
+     * - Returns: ノードIDと計算された状態のマッピング
+     */
     func calculateOutputs(
         for nodes: [LogicGateNode],
         with connections: [LogicGateConnection]
@@ -48,6 +78,20 @@ class DefaultLogicCalculationEngine: LogicCalculationEngine {
         return nodeStates
     }
     
+    /**
+     * 回路の構造的妥当性を検証
+     *
+     * 循環依存、未接続ノード、無効な接続などの構造的な問題を検出し、
+     * 詳細なエラーと警告を含む検証結果を返します。
+     *
+     * エラー: 回路の動作を阻害する重大な問題
+     * 警告: 動作に支障はないが改善の余地がある問題
+     *
+     * - Parameters:
+     *   - nodes: 検証対象のノード配列
+     *   - connections: 検証対象の接続配列
+     * - Returns: エラーと警告を含む検証結果
+     */
     func validateCircuit(
         nodes: [LogicGateNode],
         connections: [LogicGateConnection]
@@ -87,6 +131,18 @@ class DefaultLogicCalculationEngine: LogicCalculationEngine {
         )
     }
     
+    /**
+     * 指定ノードへの入力値を取得
+     *
+     * 接続情報と現在のノード状態から、特定のノードが受け取る入力値の配列を構築します。
+     * 入力インデックスの順番でソートされた結果を返します。
+     *
+     * - Parameters:
+     *   - nodeId: 対象ノードのID
+     *   - connections: 接続情報配列
+     *   - nodeStates: 現在のノード状態
+     * - Returns: 入力値の配列（接続順序に従う）
+     */
     func getInputsForNode(
         _ nodeId: UUID,
         from connections: [LogicGateConnection],
@@ -108,6 +164,17 @@ class DefaultLogicCalculationEngine: LogicCalculationEngine {
     
     // MARK: - Private Methods
     
+    /**
+     * 回路内の循環依存を検出
+     *
+     * 深さ優先探索（DFS）を使用して、回路グラフ内の循環を検出します。
+     * 全てのノードを起点として探索を実行し、一つでも循環が見つかればtrueを返します。
+     *
+     * - Parameters:
+     *   - nodes: 検索対象のノード配列
+     *   - connections: ノード間の接続情報
+     * - Returns: 循環依存が存在する場合true
+     */
     private func hasCyclicDependency(
         nodes: [LogicGateNode],
         connections: [LogicGateConnection]
@@ -131,6 +198,19 @@ class DefaultLogicCalculationEngine: LogicCalculationEngine {
         return false
     }
     
+    /**
+     * 深さ優先探索で循環依存を検出
+     *
+     * 指定されたノードから始まるDFSで循環を探索します。
+     * 現在の再帰スタックに含まれるノードに到達した場合、循環ありと判定します。
+     *
+     * - Parameters:
+     *   - nodeId: 探索開始ノードのID
+     *   - connections: ノード間の接続情報
+     *   - visited: 訪問済みノードの集合
+     *   - recursionStack: 現在の再帰スタックにあるノードの集合
+     * - Returns: 循環依存が発見された場合true
+     */
     private func hasCyclicDependencyDFS(
         nodeId: UUID,
         connections: [LogicGateConnection],
