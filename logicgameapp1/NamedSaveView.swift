@@ -140,17 +140,8 @@ struct NamedSaveView: View {
     }
     
     private func loadCircuit(_ circuit: SavedCircuit) {
-        viewModel.clearAll()
-        
-        // ノードを読み込み
-        for node in circuit.nodes {
-            viewModel.nodes.append(node)
-        }
-        
-        // 接続を読み込み
-        for connection in circuit.connections {
-            viewModel.connections.append(connection)
-        }
+        // 新しいアーキテクチャではsetCircuitDataメソッドを使用
+        viewModel.circuitViewModel.setCircuitData(nodes: circuit.nodes, connections: circuit.connections)
         
         viewModel.calculateOutputs()
         dismiss()
