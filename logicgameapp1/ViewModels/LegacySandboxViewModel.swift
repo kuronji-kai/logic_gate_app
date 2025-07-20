@@ -1,7 +1,7 @@
 import Foundation
 import SwiftUI
 
-class SandboxViewModel: ObservableObject {
+class LegacySandboxViewModel: ObservableObject {
     @Published var nodes: [LogicGateNode] = []
     @Published var connections: [LogicGateConnection] = []
     @Published var selectedNodes: Set<UUID> = []
