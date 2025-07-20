@@ -273,8 +273,3 @@ class SandboxViewModel: ObservableObject {
         calculateOutputs()
     }
 }
-
-struct SandboxSaveData: Codable {
-    let nodes: [LogicGateNode]
-    let connections: [LogicGateConnection]
-}
