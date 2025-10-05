@@ -17,7 +17,7 @@ class SandboxViewModel: ObservableObject {
     init(
         connectionManager: DefaultConnectionManager = DefaultConnectionManager(),
         calculationEngine: LogicCalculationEngine = DefaultLogicCalculationEngine(),
-        factory: LogicGateFactory = LogicGateFactoryRegistry.shared.factory(),
+        factory: LogicGateFactory = DefaultLogicGateFactory(),
         repository: UserDefaultsSandboxRepository = UserDefaultsSandboxRepository(),
         tutorialProgress: TutorialProgress? = nil
     ) {

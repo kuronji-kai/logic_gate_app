@@ -22,40 +22,59 @@ SwiftUIを使用した論理ゲート回路シミュレーターアプリです�
 ### ディレクトリ構造
 ```
 logicgameapp1/
-├── Protocols/              # 抽象化レイヤー
-│   ├── LogicCalculationEngine.swift
-│   ├── ConnectionManager.swift
-│   └── PersistenceRepository.swift
+├── Models/                  # データ構造定義
+│   ├── LogicGateNode.swift
+│   ├── LogicGateType.swift
+│   └── LogicGateConnection.swift
+│
 ├── ViewModels/              # UI状態管理とビジネスロジック
 │   ├── CircuitViewModel.swift
 │   ├── UIInteractionViewModel.swift
-│   └── PersistenceViewModel.swift
-├── Services/                # 具体的な処理実装
+│   ├── PersistenceViewModel.swift
+│   └── SandboxViewModel.swift
+│
+├── Services/                # ビジネスロジック層
+│   ├── Protocols/          # プロトコル定義（抽象化レイヤー）
+│   │   ├── LogicCalculationEngine.swift
+│   │   ├── ConnectionManager.swift
+│   │   └── PersistenceRepository.swift
+│   ├── Strategies/         # Strategy パターン実装
+│   │   └── LogicGateStrategy.swift
+│   ├── Factories/          # Factory パターン実装
+│   │   └── LogicGateFactory.swift
 │   ├── DefaultLogicCalculationEngine.swift
-│   └── DefaultConnectionManager.swift
-├── Factories/               # オブジェクト生成戦略
-├── Models/                  # データ構造定義
-├── Views/                   # SwiftUI UI コンポーネント
-├── Repositories/            # データ永続化実装
-└── Tutorial/                # チュートリアル関連機能
+│   ├── DefaultConnectionManager.swift
+│   └── UserDefaultsSandboxRepository.swift
+│
+└── Views/                   # 機能別UI層
+    ├── Home/               # ホーム画面
+    ├── Sandbox/            # サンドボックス機能
+    └── Tutorial/           # チュートリアル機能
 ```
 
 ### 各層の責務
 
-#### Protocols層
-- インターフェースの定義
-- 抽象化による依存性の逆転
-- 単体テスト時のモック作成基盤
+#### Models層
+- データ構造の定義
+- ビジネスドメインモデル
+- 不変性を重視した設計
 
 #### ViewModels層
 - UI状態の管理
 - ビジネスロジックの調整
 - Protocolsへの依存（具象実装への直接依存を避ける）
+- 単一責任の原則を厳守（Circuit/UI/Persistenceで分離）
 
 #### Services層
-- Protocolsの具象実装
-- 実際の処理ロジック
-- 他のサービスとの連携
+- **Protocols/**: インターフェースの定義、依存性逆転の実現
+- **Strategies/**: 論理ゲート計算のアルゴリズム実装
+- **Factories/**: オブジェクト生成の責務分離
+- **その他**: プロトコルの具象実装、実際の処理ロジック
+
+#### Views層
+- 機能別に整理されたSwiftUI コンポーネント
+- ViewModelへのバインディング
+- ユーザーインタラクションの処理
 
 ## SOLID原則の適用
 

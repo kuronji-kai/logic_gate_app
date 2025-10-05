@@ -22,7 +22,7 @@ class DefaultLogicCalculationEngine: LogicCalculationEngine {
      *   - factory: 論理ゲートの計算戦略を提供するファクトリー
      *   - maxIterations: 循環参照防止のための最大反復回数
      */
-    init(factory: LogicGateFactory = LogicGateFactoryRegistry.shared.factory(), 
+    init(factory: LogicGateFactory = DefaultLogicGateFactory(),
          maxIterations: Int = 100) {
         self.factory = factory
         self.maxIterations = maxIterations

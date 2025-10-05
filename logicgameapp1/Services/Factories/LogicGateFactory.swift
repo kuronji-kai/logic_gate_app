@@ -38,28 +38,3 @@ class DefaultLogicGateFactory: LogicGateFactory {
         return Array(strategies.keys).sorted { $0.rawValue < $1.rawValue }
     }
 }
-
-// MARK: - ファクトリーレジストリ（将来の拡張用）
-
-class LogicGateFactoryRegistry {
-    static let shared = LogicGateFactoryRegistry()
-    
-    private var factories: [String: LogicGateFactory] = [:]
-    private let defaultFactory = DefaultLogicGateFactory()
-    
-    private init() {
-        register(factory: defaultFactory, for: "default")
-    }
-    
-    func register(factory: LogicGateFactory, for key: String) {
-        factories[key] = factory
-    }
-    
-    func factory(for key: String = "default") -> LogicGateFactory {
-        return factories[key] ?? defaultFactory
-    }
-    
-    func availableFactoryKeys() -> [String] {
-        return Array(factories.keys)
-    }
-}
