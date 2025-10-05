@@ -178,10 +178,10 @@ struct HomeView: View {
                         }
                 }
             }
-            .onChange(of: navigateToTutorialSandbox) { newValue in
+            .onChange(of: navigateToTutorialSandbox) { oldValue, newValue in
                 print("🏠 📱 NavigationLink state changed: navigateToTutorialSandbox = \(newValue)")
             }
-            .onChange(of: sharedTutorialProgress.isActive) { isActive in
+            .onChange(of: sharedTutorialProgress.isActive) { oldValue, isActive in
                 print("🏠 ⚡ onChange TRIGGERED - Tutorial isActive changed to: \(isActive)")
                 print("🏠 HomeView TutorialProgress instance: \(ObjectIdentifier(sharedTutorialProgress))")
                 if isActive {
@@ -199,10 +199,10 @@ struct HomeView: View {
                     navigateToTutorialSandbox = false
                 }
             }
-            .onChange(of: sharedTutorialProgress.currentStepIndex) { stepIndex in
+            .onChange(of: sharedTutorialProgress.currentStepIndex) { oldValue, stepIndex in
                 print("🏠 ⚡ Step index changed to: \(stepIndex)")
             }
-            .onChange(of: showingTutorialList) { isShowing in
+            .onChange(of: showingTutorialList) { oldValue, isShowing in
                 if !isShowing {
                     print("🏠 Tutorial list sheet was dismissed")
                     // Check if tutorial was started

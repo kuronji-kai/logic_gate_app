@@ -305,7 +305,7 @@ struct TutorialInstructionView: View {
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
         }
-        .onChange(of: tutorialProgress.currentStepIndex) { _ in
+        .onChange(of: tutorialProgress.currentStepIndex) { oldValue, newValue in
             // ステップが変わったらヒント状態をリセット
             showHints = false
             currentHintIndex = 0
