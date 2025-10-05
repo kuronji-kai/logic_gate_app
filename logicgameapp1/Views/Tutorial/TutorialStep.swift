@@ -21,6 +21,12 @@ struct TutorialStep: Identifiable, Codable {
     let detailedGuidance: String?  // 詳細なガイダンス
     let visualGuides: [String]?  // 視覚的ガイドの説明
     let autoDemo: Bool  // 自動デモ実行可能か
+
+    // CodingKeysでidを除外
+    enum CodingKeys: String, CodingKey {
+        case title, description, type, targetAction, highlightElements
+        case validationCriteria, hints, detailedGuidance, visualGuides, autoDemo
+    }
     
     init(
         title: String, 
@@ -65,6 +71,12 @@ struct Tutorial: Identifiable, Codable {
     let steps: [TutorialStep]
     let prerequisites: [String]  // 前提条件
     let learningObjectives: [String]  // 学習目標
+
+    // CodingKeysでidを除外
+    enum CodingKeys: String, CodingKey {
+        case title, description, difficulty, estimatedTime
+        case steps, prerequisites, learningObjectives
+    }
     
     init(title: String, description: String, difficulty: TutorialDifficulty, estimatedTime: Int, steps: [TutorialStep], prerequisites: [String], learningObjectives: [String]) {
         self.title = title
