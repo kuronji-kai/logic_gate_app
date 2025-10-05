@@ -475,13 +475,12 @@ struct ConnectionLineView: View {
                 
                 let fromPosition = CGPoint(x: fromNode.position.x + 40, y: fromNode.position.y)
                 let toInputSlots = toNode.inputSlotPositions
-                let toPosition = connection.toInputIndex < toInputSlots.count ? 
-                    toInputSlots[connection.toInputIndex] : 
+                let toPosition = connection.toInputIndex < toInputSlots.count ?
+                    toInputSlots[connection.toInputIndex] :
                     CGPoint(x: toNode.position.x - 40, y: toNode.position.y)
-                
+
                 let lineColor = fromNode.state ? Color.green : Color.red
-                let distance = sqrt(pow(toPosition.x - fromPosition.x, 2) + pow(toPosition.y - fromPosition.y, 2))
-                
+
                 ZStack {
                     // メインの接続線
                     Path { path in
