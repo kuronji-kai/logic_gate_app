@@ -83,7 +83,11 @@ class SandboxViewModel: ObservableObject {
     func moveNode(id: UUID, to position: CGPoint) {
         circuitViewModel.moveNode(id: id, to: position)
     }
-    
+
+    func updateNodeName(id: UUID, name: String) {
+        circuitViewModel.updateNodeName(id: id, name: name)
+    }
+
     func toggleNodeSelection(id: UUID) {
         circuitViewModel.toggleNodeSelection(id: id)
     }

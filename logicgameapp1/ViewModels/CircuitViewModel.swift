@@ -88,6 +88,19 @@ class CircuitViewModel: ObservableObject {
             nodes[index].position = position
         }
     }
+
+    /**
+     * 指定ノードの名前を更新
+     *
+     * - Parameters:
+     *   - id: 更新対象ノードのID
+     *   - name: 新しい名前
+     */
+    func updateNodeName(id: UUID, name: String) {
+        if let index = nodes.firstIndex(where: { $0.id == id }) {
+            nodes[index].name = name
+        }
+    }
     
     /**
      * 選択中のノードを削除
@@ -173,6 +186,9 @@ class CircuitViewModel: ObservableObject {
     func toggleInputState(nodeId: UUID) {
         if let index = nodes.firstIndex(where: { $0.id == nodeId && $0.type == .input }) {
             nodes[index].state.toggle()
+            #if DEBUG
+            print("🎛️ 入力ノード '\(nodes[index].name)' の状態変更: \(nodes[index].state)")
+            #endif
             calculateOutputs()
         }
     }

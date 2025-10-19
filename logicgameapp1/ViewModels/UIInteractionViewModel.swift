@@ -122,9 +122,12 @@ class UIInteractionViewModel: ObservableObject {
         
         do {
             try connectionManager.addConnection(connection)
+            #if DEBUG
+            print("🔗 接続追加: \(connectionState.connectionStart.nodeId) → \(toNodeId) (入力\(targetInputIndex))")
+            #endif
             circuitViewModel?.calculateOutputs()
         } catch {
-            print("Failed to add connection: \(error)")
+            print("❌ 接続追加失敗: \(error)")
         }
     }
     

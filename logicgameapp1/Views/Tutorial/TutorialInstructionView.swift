@@ -189,8 +189,81 @@ struct TutorialInstructionView: View {
                                 .cornerRadius(16)
                             }
                             
-                            // 完成系回路図表示（最終ステップの場合）
-                            if isLastStep {
+                            // 答え合わせ表示（回路図、画像、またはテキスト回路図）
+                            if let circuitData = currentStep.solutionCircuit {
+                                // 回路データが設定されている場合（最優先）
+                                VStack(alignment: .leading, spacing: 12) {
+                                    HStack {
+                                        Image(systemName: "checkmark.seal.fill")
+                                            .foregroundColor(.blue)
+                                            .font(.headline)
+                                        Text("答え合わせ - 完成例")
+                                            .font(.subheadline)
+                                            .fontWeight(.bold)
+                                            .foregroundColor(.blue)
+                                        Spacer()
+                                    }
+                                    .padding(.bottom, 4)
+
+                                    // 実際のノードを使った回路図
+                                    CircuitDiagramView(
+                                        nodes: circuitData.nodes,
+                                        connections: circuitData.connections
+                                    )
+                                    .cornerRadius(12)
+                                    .overlay(
+                                        RoundedRectangle(cornerRadius: 12)
+                                            .stroke(Color.blue.opacity(0.3), lineWidth: 2)
+                                    )
+                                    .shadow(color: Color.black.opacity(0.1), radius: 4, x: 0, y: 2)
+
+                                    Text("💡 この完成例を参考に、自分の回路と比較してみましょう")
+                                        .font(.caption)
+                                        .foregroundColor(.secondary)
+                                        .padding(.horizontal, 8)
+                                }
+                                .padding(.horizontal, 8)
+                                .padding(.vertical, 12)
+                                .background(Color.blue.opacity(0.05))
+                                .cornerRadius(16)
+                            } else if let imageName = currentStep.solutionImageName {
+                                // 画像が設定されている場合
+                                VStack(alignment: .leading, spacing: 12) {
+                                    HStack {
+                                        Image(systemName: "checkmark.seal.fill")
+                                            .foregroundColor(.blue)
+                                            .font(.headline)
+                                        Text("答え合わせ - 完成例")
+                                            .font(.subheadline)
+                                            .fontWeight(.bold)
+                                            .foregroundColor(.blue)
+                                        Spacer()
+                                    }
+                                    .padding(.bottom, 4)
+
+                                    // スクリーンショット画像
+                                    Image(imageName)
+                                        .resizable()
+                                        .scaledToFit()
+                                        .frame(maxHeight: 300)
+                                        .cornerRadius(12)
+                                        .overlay(
+                                            RoundedRectangle(cornerRadius: 12)
+                                                .stroke(Color.blue.opacity(0.3), lineWidth: 2)
+                                        )
+                                        .shadow(color: Color.black.opacity(0.1), radius: 4, x: 0, y: 2)
+
+                                    Text("💡 この完成例を参考に、自分の回路と比較してみましょう")
+                                        .font(.caption)
+                                        .foregroundColor(.secondary)
+                                        .padding(.horizontal, 8)
+                                }
+                                .padding(.horizontal, 8)
+                                .padding(.vertical, 12)
+                                .background(Color.blue.opacity(0.05))
+                                .cornerRadius(16)
+                            } else if isLastStep {
+                                // 画像がない場合は従来のテキスト回路図を表示
                                 VStack(alignment: .leading, spacing: 12) {
                                     HStack {
                                         Image(systemName: "checkmark.seal.fill")
@@ -203,7 +276,7 @@ struct TutorialInstructionView: View {
                                         Spacer()
                                     }
                                     .padding(.bottom, 4)
-                                    
+
                                     ScrollView {
                                         Text(getSolutionDiagram(currentStep))
                                             .font(.system(.callout, design: .monospaced))
@@ -219,7 +292,7 @@ struct TutorialInstructionView: View {
                                             )
                                     }
                                     .frame(maxHeight: 120)
-                                    
+
                                     Text("💡 この回路図を参考に、自分の回路と比較してみましょう")
                                         .font(.caption)
                                         .foregroundColor(.secondary)

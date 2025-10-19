@@ -1,7 +1,719 @@
 import Foundation
+import CoreGraphics
 
 // チュートリアルコンテンツの定義
 struct TutorialContent {
+
+    // MARK: - 回路図データ生成ヘルパー
+
+    /// ANDゲート回路の完成例データを生成
+    static func createANDCircuitDiagram() -> CircuitDiagramData {
+        let inputA = LogicGateNode(
+            type: .input,
+            position: CGPoint(x: 100, y: 80),
+            state: true,
+            name: "入力A"
+        )
+
+        let inputB = LogicGateNode(
+            type: .input,
+            position: CGPoint(x: 100, y: 140),
+            state: true,
+            name: "入力B"
+        )
+
+        let andGate = LogicGateNode(
+            type: .and,
+            position: CGPoint(x: 200, y: 110),
+            name: "AND"
+        )
+
+        let output = LogicGateNode(
+            type: .output,
+            position: CGPoint(x: 300, y: 110),
+            state: true,
+            name: "出力"
+        )
+
+        let conn1 = LogicGateConnection(
+            fromNodeId: inputA.id,
+            toNodeId: andGate.id,
+            toInputIndex: 0
+        )
+
+        let conn2 = LogicGateConnection(
+            fromNodeId: inputB.id,
+            toNodeId: andGate.id,
+            toInputIndex: 1
+        )
+
+        let conn3 = LogicGateConnection(
+            fromNodeId: andGate.id,
+            toNodeId: output.id,
+            toInputIndex: 0
+        )
+
+        return CircuitDiagramData(
+            nodes: [inputA, inputB, andGate, output],
+            connections: [conn1, conn2, conn3]
+        )
+    }
+
+    /// ORゲート回路の完成例データを生成
+    static func createORCircuitDiagram() -> CircuitDiagramData {
+        let inputA = LogicGateNode(
+            type: .input,
+            position: CGPoint(x: 100, y: 80),
+            state: true,
+            name: "入力A"
+        )
+
+        let inputB = LogicGateNode(
+            type: .input,
+            position: CGPoint(x: 100, y: 140),
+            state: false,
+            name: "入力B"
+        )
+
+        let orGate = LogicGateNode(
+            type: .or,
+            position: CGPoint(x: 200, y: 110),
+            name: "OR"
+        )
+
+        let output = LogicGateNode(
+            type: .output,
+            position: CGPoint(x: 300, y: 110),
+            state: true,
+            name: "出力"
+        )
+
+        let conn1 = LogicGateConnection(
+            fromNodeId: inputA.id,
+            toNodeId: orGate.id,
+            toInputIndex: 0
+        )
+
+        let conn2 = LogicGateConnection(
+            fromNodeId: inputB.id,
+            toNodeId: orGate.id,
+            toInputIndex: 1
+        )
+
+        let conn3 = LogicGateConnection(
+            fromNodeId: orGate.id,
+            toNodeId: output.id,
+            toInputIndex: 0
+        )
+
+        return CircuitDiagramData(
+            nodes: [inputA, inputB, orGate, output],
+            connections: [conn1, conn2, conn3]
+        )
+    }
+
+    /// NOTゲート回路の完成例データを生成
+    static func createNOTCircuitDiagram() -> CircuitDiagramData {
+        let input = LogicGateNode(
+            type: .input,
+            position: CGPoint(x: 100, y: 110),
+            state: false,
+            name: "入力"
+        )
+
+        let notGate = LogicGateNode(
+            type: .not,
+            position: CGPoint(x: 200, y: 110),
+            name: "NOT"
+        )
+
+        let output = LogicGateNode(
+            type: .output,
+            position: CGPoint(x: 300, y: 110),
+            state: true,
+            name: "出力"
+        )
+
+        let conn1 = LogicGateConnection(
+            fromNodeId: input.id,
+            toNodeId: notGate.id,
+            toInputIndex: 0
+        )
+
+        let conn2 = LogicGateConnection(
+            fromNodeId: notGate.id,
+            toNodeId: output.id,
+            toInputIndex: 0
+        )
+
+        return CircuitDiagramData(
+            nodes: [input, notGate, output],
+            connections: [conn1, conn2]
+        )
+    }
+
+    /// XORゲート回路の完成例データを生成
+    static func createXORCircuitDiagram() -> CircuitDiagramData {
+        let inputA = LogicGateNode(
+            type: .input,
+            position: CGPoint(x: 100, y: 80),
+            state: true,
+            name: "入力A"
+        )
+
+        let inputB = LogicGateNode(
+            type: .input,
+            position: CGPoint(x: 100, y: 140),
+            state: false,
+            name: "入力B"
+        )
+
+        let xorGate = LogicGateNode(
+            type: .xor,
+            position: CGPoint(x: 200, y: 110),
+            name: "XOR"
+        )
+
+        let output = LogicGateNode(
+            type: .output,
+            position: CGPoint(x: 300, y: 110),
+            state: true,
+            name: "出力"
+        )
+
+        let conn1 = LogicGateConnection(
+            fromNodeId: inputA.id,
+            toNodeId: xorGate.id,
+            toInputIndex: 0
+        )
+
+        let conn2 = LogicGateConnection(
+            fromNodeId: inputB.id,
+            toNodeId: xorGate.id,
+            toInputIndex: 1
+        )
+
+        let conn3 = LogicGateConnection(
+            fromNodeId: xorGate.id,
+            toNodeId: output.id,
+            toInputIndex: 0
+        )
+
+        return CircuitDiagramData(
+            nodes: [inputA, inputB, xorGate, output],
+            connections: [conn1, conn2, conn3]
+        )
+    }
+
+    /// NANDゲート回路の完成例データを生成
+    static func createNANDCircuitDiagram() -> CircuitDiagramData {
+        let inputA = LogicGateNode(
+            type: .input,
+            position: CGPoint(x: 100, y: 80),
+            state: true,
+            name: "入力A"
+        )
+
+        let inputB = LogicGateNode(
+            type: .input,
+            position: CGPoint(x: 100, y: 140),
+            state: true,
+            name: "入力B"
+        )
+
+        let nandGate = LogicGateNode(
+            type: .nand,
+            position: CGPoint(x: 200, y: 110),
+            name: "NAND"
+        )
+
+        let output = LogicGateNode(
+            type: .output,
+            position: CGPoint(x: 300, y: 110),
+            state: false,
+            name: "出力"
+        )
+
+        let conn1 = LogicGateConnection(
+            fromNodeId: inputA.id,
+            toNodeId: nandGate.id,
+            toInputIndex: 0
+        )
+
+        let conn2 = LogicGateConnection(
+            fromNodeId: inputB.id,
+            toNodeId: nandGate.id,
+            toInputIndex: 1
+        )
+
+        let conn3 = LogicGateConnection(
+            fromNodeId: nandGate.id,
+            toNodeId: output.id,
+            toInputIndex: 0
+        )
+
+        return CircuitDiagramData(
+            nodes: [inputA, inputB, nandGate, output],
+            connections: [conn1, conn2, conn3]
+        )
+    }
+
+    /// NORゲート回路の完成例データを生成
+    static func createNORCircuitDiagram() -> CircuitDiagramData {
+        let inputA = LogicGateNode(
+            type: .input,
+            position: CGPoint(x: 100, y: 80),
+            state: false,
+            name: "入力A"
+        )
+
+        let inputB = LogicGateNode(
+            type: .input,
+            position: CGPoint(x: 100, y: 140),
+            state: false,
+            name: "入力B"
+        )
+
+        let norGate = LogicGateNode(
+            type: .nor,
+            position: CGPoint(x: 200, y: 110),
+            name: "NOR"
+        )
+
+        let output = LogicGateNode(
+            type: .output,
+            position: CGPoint(x: 300, y: 110),
+            state: true,
+            name: "出力"
+        )
+
+        let conn1 = LogicGateConnection(
+            fromNodeId: inputA.id,
+            toNodeId: norGate.id,
+            toInputIndex: 0
+        )
+
+        let conn2 = LogicGateConnection(
+            fromNodeId: inputB.id,
+            toNodeId: norGate.id,
+            toInputIndex: 1
+        )
+
+        let conn3 = LogicGateConnection(
+            fromNodeId: norGate.id,
+            toNodeId: output.id,
+            toInputIndex: 0
+        )
+
+        return CircuitDiagramData(
+            nodes: [inputA, inputB, norGate, output],
+            connections: [conn1, conn2, conn3]
+        )
+    }
+
+    /// 半加算器回路の完成例データを生成
+    static func createHalfAdderCircuitDiagram() -> CircuitDiagramData {
+        let inputA = LogicGateNode(
+            type: .input,
+            position: CGPoint(x: 80, y: 100),
+            state: true,
+            name: "入力A"
+        )
+
+        let inputB = LogicGateNode(
+            type: .input,
+            position: CGPoint(x: 80, y: 160),
+            state: true,
+            name: "入力B"
+        )
+
+        let xorGate = LogicGateNode(
+            type: .xor,
+            position: CGPoint(x: 200, y: 100),
+            name: "XOR"
+        )
+
+        let andGate = LogicGateNode(
+            type: .and,
+            position: CGPoint(x: 200, y: 160),
+            name: "AND"
+        )
+
+        let sumOutput = LogicGateNode(
+            type: .output,
+            position: CGPoint(x: 320, y: 100),
+            state: false,
+            name: "Sum"
+        )
+
+        let carryOutput = LogicGateNode(
+            type: .output,
+            position: CGPoint(x: 320, y: 160),
+            state: true,
+            name: "Carry"
+        )
+
+        // XORゲートへの接続
+        let conn1 = LogicGateConnection(
+            fromNodeId: inputA.id,
+            toNodeId: xorGate.id,
+            toInputIndex: 0
+        )
+
+        let conn2 = LogicGateConnection(
+            fromNodeId: inputB.id,
+            toNodeId: xorGate.id,
+            toInputIndex: 1
+        )
+
+        // ANDゲートへの接続
+        let conn3 = LogicGateConnection(
+            fromNodeId: inputA.id,
+            toNodeId: andGate.id,
+            toInputIndex: 0
+        )
+
+        let conn4 = LogicGateConnection(
+            fromNodeId: inputB.id,
+            toNodeId: andGate.id,
+            toInputIndex: 1
+        )
+
+        // 出力への接続
+        let conn5 = LogicGateConnection(
+            fromNodeId: xorGate.id,
+            toNodeId: sumOutput.id,
+            toInputIndex: 0
+        )
+
+        let conn6 = LogicGateConnection(
+            fromNodeId: andGate.id,
+            toNodeId: carryOutput.id,
+            toInputIndex: 0
+        )
+
+        return CircuitDiagramData(
+            nodes: [inputA, inputB, xorGate, andGate, sumOutput, carryOutput],
+            connections: [conn1, conn2, conn3, conn4, conn5, conn6]
+        )
+    }
+
+    /// 2ビット比較器回路の完成例データを生成（簡略版）
+    static func createComparatorCircuitDiagram() -> CircuitDiagramData {
+        let a1 = LogicGateNode(
+            type: .input,
+            position: CGPoint(x: 60, y: 70),
+            state: true,
+            name: "A1"
+        )
+
+        let a0 = LogicGateNode(
+            type: .input,
+            position: CGPoint(x: 60, y: 110),
+            state: false,
+            name: "A0"
+        )
+
+        let b1 = LogicGateNode(
+            type: .input,
+            position: CGPoint(x: 60, y: 150),
+            state: false,
+            name: "B1"
+        )
+
+        let b0 = LogicGateNode(
+            type: .input,
+            position: CGPoint(x: 60, y: 190),
+            state: true,
+            name: "B0"
+        )
+
+        let xorGate = LogicGateNode(
+            type: .xor,
+            position: CGPoint(x: 180, y: 130),
+            name: "XOR"
+        )
+
+        let outputGreater = LogicGateNode(
+            type: .output,
+            position: CGPoint(x: 300, y: 100),
+            state: true,
+            name: "A>B"
+        )
+
+        let outputEqual = LogicGateNode(
+            type: .output,
+            position: CGPoint(x: 300, y: 140),
+            state: false,
+            name: "A=B"
+        )
+
+        let outputLess = LogicGateNode(
+            type: .output,
+            position: CGPoint(x: 300, y: 180),
+            state: false,
+            name: "A<B"
+        )
+
+        let conn1 = LogicGateConnection(
+            fromNodeId: a1.id,
+            toNodeId: xorGate.id,
+            toInputIndex: 0
+        )
+
+        let conn2 = LogicGateConnection(
+            fromNodeId: b1.id,
+            toNodeId: xorGate.id,
+            toInputIndex: 1
+        )
+
+        return CircuitDiagramData(
+            nodes: [a1, a0, b1, b0, xorGate, outputGreater, outputEqual, outputLess],
+            connections: [conn1, conn2]
+        )
+    }
+
+    /// SRラッチ回路の完成例データを生成
+    static func createSRLatchCircuitDiagram() -> CircuitDiagramData {
+        let inputS = LogicGateNode(
+            type: .input,
+            position: CGPoint(x: 80, y: 100),
+            state: false,
+            name: "S (Set)"
+        )
+
+        let inputR = LogicGateNode(
+            type: .input,
+            position: CGPoint(x: 80, y: 180),
+            state: false,
+            name: "R (Reset)"
+        )
+
+        let norGate1 = LogicGateNode(
+            type: .nor,
+            position: CGPoint(x: 200, y: 100),
+            name: "NOR1"
+        )
+
+        let norGate2 = LogicGateNode(
+            type: .nor,
+            position: CGPoint(x: 200, y: 180),
+            name: "NOR2"
+        )
+
+        let outputQ = LogicGateNode(
+            type: .output,
+            position: CGPoint(x: 320, y: 100),
+            state: false,
+            name: "Q"
+        )
+
+        let outputQbar = LogicGateNode(
+            type: .output,
+            position: CGPoint(x: 320, y: 180),
+            state: true,
+            name: "Q̄"
+        )
+
+        // S → NOR1
+        let conn1 = LogicGateConnection(
+            fromNodeId: inputS.id,
+            toNodeId: norGate1.id,
+            toInputIndex: 0
+        )
+
+        // R → NOR2
+        let conn2 = LogicGateConnection(
+            fromNodeId: inputR.id,
+            toNodeId: norGate2.id,
+            toInputIndex: 0
+        )
+
+        // NOR1 → Q
+        let conn3 = LogicGateConnection(
+            fromNodeId: norGate1.id,
+            toNodeId: outputQ.id,
+            toInputIndex: 0
+        )
+
+        // NOR2 → Q̄
+        let conn4 = LogicGateConnection(
+            fromNodeId: norGate2.id,
+            toNodeId: outputQbar.id,
+            toInputIndex: 0
+        )
+
+        return CircuitDiagramData(
+            nodes: [inputS, inputR, norGate1, norGate2, outputQ, outputQbar],
+            connections: [conn1, conn2, conn3, conn4]
+        )
+    }
+
+    /// パリティチェッカー回路の完成例データを生成
+    static func createParityCheckerCircuitDiagram() -> CircuitDiagramData {
+        let input1 = LogicGateNode(
+            type: .input,
+            position: CGPoint(x: 80, y: 80),
+            state: true,
+            name: "D0"
+        )
+
+        let input2 = LogicGateNode(
+            type: .input,
+            position: CGPoint(x: 80, y: 120),
+            state: false,
+            name: "D1"
+        )
+
+        let input3 = LogicGateNode(
+            type: .input,
+            position: CGPoint(x: 80, y: 160),
+            state: true,
+            name: "D2"
+        )
+
+        let xorGate1 = LogicGateNode(
+            type: .xor,
+            position: CGPoint(x: 200, y: 100),
+            name: "XOR1"
+        )
+
+        let xorGate2 = LogicGateNode(
+            type: .xor,
+            position: CGPoint(x: 300, y: 130),
+            name: "XOR2"
+        )
+
+        let output = LogicGateNode(
+            type: .output,
+            position: CGPoint(x: 380, y: 130),
+            state: false,
+            name: "Parity"
+        )
+
+        let conn1 = LogicGateConnection(
+            fromNodeId: input1.id,
+            toNodeId: xorGate1.id,
+            toInputIndex: 0
+        )
+
+        let conn2 = LogicGateConnection(
+            fromNodeId: input2.id,
+            toNodeId: xorGate1.id,
+            toInputIndex: 1
+        )
+
+        let conn3 = LogicGateConnection(
+            fromNodeId: xorGate1.id,
+            toNodeId: xorGate2.id,
+            toInputIndex: 0
+        )
+
+        let conn4 = LogicGateConnection(
+            fromNodeId: input3.id,
+            toNodeId: xorGate2.id,
+            toInputIndex: 1
+        )
+
+        let conn5 = LogicGateConnection(
+            fromNodeId: xorGate2.id,
+            toNodeId: output.id,
+            toInputIndex: 0
+        )
+
+        return CircuitDiagramData(
+            nodes: [input1, input2, input3, xorGate1, xorGate2, output],
+            connections: [conn1, conn2, conn3, conn4, conn5]
+        )
+    }
+
+    /// 4ビット加算器回路の完成例データを生成（簡略版）
+    static func createFourBitAdderCircuitDiagram() -> CircuitDiagramData {
+        // 1ビット目
+        let a0 = LogicGateNode(
+            type: .input,
+            position: CGPoint(x: 60, y: 80),
+            state: true,
+            name: "A0"
+        )
+
+        let b0 = LogicGateNode(
+            type: .input,
+            position: CGPoint(x: 60, y: 120),
+            state: false,
+            name: "B0"
+        )
+
+        let xor0 = LogicGateNode(
+            type: .xor,
+            position: CGPoint(x: 160, y: 100),
+            name: "XOR0"
+        )
+
+        let and0 = LogicGateNode(
+            type: .and,
+            position: CGPoint(x: 160, y: 140),
+            name: "AND0"
+        )
+
+        let s0 = LogicGateNode(
+            type: .output,
+            position: CGPoint(x: 260, y: 100),
+            state: true,
+            name: "S0"
+        )
+
+        // 2ビット目（簡略化）
+        let a1 = LogicGateNode(
+            type: .input,
+            position: CGPoint(x: 60, y: 180),
+            state: true,
+            name: "A1"
+        )
+
+        let s1 = LogicGateNode(
+            type: .output,
+            position: CGPoint(x: 260, y: 180),
+            state: false,
+            name: "S1"
+        )
+
+        let conn1 = LogicGateConnection(
+            fromNodeId: a0.id,
+            toNodeId: xor0.id,
+            toInputIndex: 0
+        )
+
+        let conn2 = LogicGateConnection(
+            fromNodeId: b0.id,
+            toNodeId: xor0.id,
+            toInputIndex: 1
+        )
+
+        let conn3 = LogicGateConnection(
+            fromNodeId: a0.id,
+            toNodeId: and0.id,
+            toInputIndex: 0
+        )
+
+        let conn4 = LogicGateConnection(
+            fromNodeId: b0.id,
+            toNodeId: and0.id,
+            toInputIndex: 1
+        )
+
+        let conn5 = LogicGateConnection(
+            fromNodeId: xor0.id,
+            toNodeId: s0.id,
+            toInputIndex: 0
+        )
+
+        return CircuitDiagramData(
+            nodes: [a0, b0, a1, xor0, and0, s0, s1],
+            connections: [conn1, conn2, conn3, conn4, conn5]
+        )
+    }
+
     
     // 基本的な論理ゲート入門チュートリアル
     static let basicLogicGatesTutorial = Tutorial(
@@ -218,11 +930,12 @@ struct TutorialContent {
             // ステップ12: 成功例の回路図
             TutorialStep(
                 title: "成功例の回路図",
-                description: "完成したANDゲート回路の例をご覧ください：\n\n[入力A] ──┐\n           ├─── [AND] ──── [出力]\n[入力B] ──┘\n\n• 入力ノード2つがANDゲートに接続されています\n• ANDゲートの出力が出力ノードに接続されています\n• この構成により、両方の入力がONの時のみ出力がONになります\n\n実際の配置では、ノード間に青い線で接続が表示されているはずです。",
+                description: "完成したANDゲート回路の例をご覧ください。\n\n• 入力ノード2つがANDゲートに接続されています\n• ANDゲートの出力が出力ノードに接続されています\n• この構成により、両方の入力がONの時のみ出力がONになります\n\n下の回路図を参考に、自分の回路と比較してみましょう。",
                 type: .explanation,
                 targetAction: nil,
                 highlightElements: [],
-                validationCriteria: nil
+                validationCriteria: nil,
+                solutionCircuit: createANDCircuitDiagram()
             )
         ],
         prerequisites: [],
@@ -281,11 +994,12 @@ struct TutorialContent {
             // ORゲート成功例の回路図
             TutorialStep(
                 title: "ORゲート回路図",
-                description: "完成したORゲート回路の例をご覧ください：\n\n[入力A] ──┐\n           ├─── [OR] ──── [出力]\n[入力B] ──┘\n\n• いずれかの入力がONの時に出力がONになります\n• ORゲートは『少なくとも1つ』の条件で動作します\n• ANDゲートとの違いを理解しましたか？",
+                description: "完成したORゲート回路の例をご覧ください。\n\n• いずれかの入力がONの時に出力がONになります\n• ORゲートは『少なくとも1つ』の条件で動作します\n• ANDゲートとの違いを理解しましたか？\n\n下の回路図を参考に、自分の回路と比較してみましょう。",
                 type: .explanation,
                 targetAction: nil,
                 highlightElements: [],
-                validationCriteria: nil
+                validationCriteria: nil,
+                solutionCircuit: createORCircuitDiagram()
             )
         ],
         prerequisites: ["基本的な論理ゲート入門"],
@@ -343,11 +1057,12 @@ struct TutorialContent {
             // NOTゲート成功例の回路図
             TutorialStep(
                 title: "NOTゲート回路図",
-                description: "完成したNOTゲート回路の例をご覧ください：\n\n[入力] ──── [NOT] ──── [出力]\n\n• NOTゲートは入力を1つだけ持ちます\n• 入力信号を反転させて出力します\n• インバーター（反転器）とも呼ばれます\n\nシンプルですが重要な論理演算です！",
+                description: "完成したNOTゲート回路の例をご覧ください。\n\n• NOTゲートは入力を1つだけ持ちます\n• 入力信号を反転させて出力します\n• インバーター（反転器）とも呼ばれます\n\nシンプルですが重要な論理演算です！\n\n下の回路図を参考に、自分の回路と比較してみましょう。",
                 type: .explanation,
                 targetAction: nil,
                 highlightElements: [],
-                validationCriteria: nil
+                validationCriteria: nil,
+                solutionCircuit: createNOTCircuitDiagram()
             )
         ],
         prerequisites: ["基本的な論理ゲート入門"],
@@ -400,6 +1115,17 @@ struct TutorialContent {
                     expectedOutput: nil,
                     customValidation: "nand_gate_working"
                 )
+            ),
+
+            // NANDゲート成功例の回路図
+            TutorialStep(
+                title: "NANDゲート回路図",
+                description: "完成したNANDゲート回路の例をご覧ください。\n\n• すべての入力がONの時のみ出力がOFFになります\n• NANDゲートは「万能ゲート」として知られています\n• NANDゲートだけで他の全ての論理ゲートを作れます\n\n下の回路図を参考に、自分の回路と比較してみましょう。",
+                type: .explanation,
+                targetAction: nil,
+                highlightElements: [],
+                validationCriteria: nil,
+                solutionCircuit: createNANDCircuitDiagram()
             )
         ],
         prerequisites: ["基本的な論理ゲート入門", "NOTゲートを学ぼう"],
@@ -452,6 +1178,17 @@ struct TutorialContent {
                     expectedOutput: nil,
                     customValidation: "nor_gate_working"
                 )
+            ),
+
+            // NORゲート成功例の回路図
+            TutorialStep(
+                title: "NORゲート回路図",
+                description: "完成したNORゲート回路の例をご覧ください。\n\n• すべての入力がOFFの時のみ出力がONになります\n• NORゲートもNANDと同じく「万能ゲート」です\n• NORゲートだけで他の全ての論理ゲートを作れます\n\n下の回路図を参考に、自分の回路と比較してみましょう。",
+                type: .explanation,
+                targetAction: nil,
+                highlightElements: [],
+                validationCriteria: nil,
+                solutionCircuit: createNORCircuitDiagram()
             )
         ],
         prerequisites: ["ORゲートを学ぼう", "NOTゲートを学ぼう"],
@@ -513,6 +1250,17 @@ struct TutorialContent {
                 targetAction: nil,
                 highlightElements: [],
                 validationCriteria: nil
+            ),
+
+            // XORゲート成功例の回路図
+            TutorialStep(
+                title: "XORゲート回路図",
+                description: "完成したXORゲート回路の例をご覧ください。\n\n• 入力が異なる時のみ出力がONになります\n• XORゲートは「排他的論理和」を実現します\n• 半加算器などで重要な役割を果たします\n\n下の回路図を参考に、自分の回路と比較してみましょう。",
+                type: .explanation,
+                targetAction: nil,
+                highlightElements: [],
+                validationCriteria: nil,
+                solutionCircuit: createXORCircuitDiagram()
             )
         ],
         prerequisites: ["基本的な論理ゲート入門", "ORゲートを学ぼう"],
@@ -687,11 +1435,12 @@ struct TutorialContent {
             // 半加算器成功例の回路図
             TutorialStep(
                 title: "半加算器回路図",
-                description: "完成した半加算器回路の例をご覧ください：\n\n[入力A] ──┬─── [XOR] ──── [Sum出力]\n           │\n           └─── [AND] ──── [Carry出力]\n           │\n[入力B] ──┴───────────────────\n\n• XORゲートが和（Sum）を計算\n• ANDゲートが桁上がり（Carry）を計算\n• 1つの入力から複数のゲートに接続されています\n\nデジタル加算の基本構造です！",
+                description: "完成した半加算器回路の例をご覧ください。\n\n• XORゲートが和（Sum）を計算\n• ANDゲートが桁上がり（Carry）を計算\n• 1つの入力から複数のゲートに接続されています\n\nデジタル加算の基本構造です！\n\n下の回路図を参考に、自分の回路と比較してみましょう。",
                 type: .explanation,
                 targetAction: nil,
                 highlightElements: [],
-                validationCriteria: nil
+                validationCriteria: nil,
+                solutionCircuit: createHalfAdderCircuitDiagram()
             )
         ],
         prerequisites: ["基本的な論理ゲート入門", "XORゲートを学ぼう"],
@@ -810,6 +1559,17 @@ struct TutorialContent {
                     expectedOutput: nil,
                     customValidation: "comparator_working"
                 )
+            ),
+
+            // 2ビット比較器回路図
+            TutorialStep(
+                title: "2ビット比較器回路図",
+                description: "完成した2ビット比較器回路の基本構成をご覧ください。\n\n• 4つの入力（A1, A0, B1, B0）を比較します\n• 3つの出力（A>B, A=B, A<B）を生成します\n• 実際の比較器はより多くのゲートを使用します\n\n下の回路図は簡略版ですが、基本概念を表しています。",
+                type: .explanation,
+                targetAction: nil,
+                highlightElements: [],
+                validationCriteria: nil,
+                solutionCircuit: createComparatorCircuitDiagram()
             )
         ],
         prerequisites: ["基本的な論理ゲート入門", "XORゲートを学ぼう", "NOTゲートを学ぼう"],
@@ -951,6 +1711,17 @@ struct TutorialContent {
                 targetAction: nil,
                 highlightElements: [],
                 validationCriteria: nil
+            ),
+
+            // SRラッチ回路図
+            TutorialStep(
+                title: "SRラッチ回路図",
+                description: "完成したSRラッチ回路の構成をご覧ください。\n\n• S（Set）とR（Reset）の2つの入力\n• Q（出力）とQ̄（反転出力）の2つの出力\n• NORゲート同士のフィードバック接続\n• 状態を記憶できる回路\n\n下の回路図を参考に、自分の回路と比較してみましょう。",
+                type: .explanation,
+                targetAction: nil,
+                highlightElements: [],
+                validationCriteria: nil,
+                solutionCircuit: createSRLatchCircuitDiagram()
             )
         ],
         prerequisites: ["基本的な論理ゲート入門", "NORゲートを学ぼう"],
@@ -1267,6 +2038,17 @@ struct TutorialContent {
                     expectedOutput: nil,
                     customValidation: "parity_checker_working"
                 )
+            ),
+
+            // パリティチェッカー回路図
+            TutorialStep(
+                title: "パリティチェッカー回路図",
+                description: "完成したパリティチェッカー回路の基本構成をご覧ください（簡略版・3入力）。\n\n• XORゲートを連鎖的に接続\n• 入力の1の個数が奇数ならON\n• エラー検出に使用される回路\n\n実際の8入力版はより多くのゲートを使いますが、原理は同じです。\n\n下の回路図を参考にしてください。",
+                type: .explanation,
+                targetAction: nil,
+                highlightElements: [],
+                validationCriteria: nil,
+                solutionCircuit: createParityCheckerCircuitDiagram()
             )
         ],
         prerequisites: ["XORゲートを学ぼう", "4入力ALU（算術論理演算装置）"],
@@ -1390,6 +2172,17 @@ struct TutorialContent {
                     expectedOutput: nil,
                     customValidation: "4bit_adder_working"
                 )
+            ),
+
+            // 4ビット加算器回路図
+            TutorialStep(
+                title: "4ビット加算器回路図",
+                description: "完成した4ビット加算器回路の基本構成をご覧ください（簡略版）。\n\n• 複数の半加算器を連結\n• 桁上がりを次のビットに伝播\n• 4ビットの加算を実行\n\n実際の4ビット加算器はより複雑ですが、基本原理は同じです。\n\n下の回路図を参考にしてください。",
+                type: .explanation,
+                targetAction: nil,
+                highlightElements: [],
+                validationCriteria: nil,
+                solutionCircuit: createFourBitAdderCircuitDiagram()
             )
         ],
         prerequisites: ["半加算器を作ろう", "4入力ALU（算術論理演算装置）"],

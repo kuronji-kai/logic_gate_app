@@ -326,13 +326,16 @@ struct NodeView: View {
     let onTap: () -> Void
     let onInputTap: () -> Void
     let onSlotTap: (Bool, Int?) -> Void
-    
+
+    @State private var showingNameEditor = false
+    @State private var editedName = ""
+
     var body: some View {
         ZStack {
             RoundedRectangle(cornerRadius: 8)
                 .fill(node.isSelected ? Color.blue.opacity(0.3) : Color.white)
                 .stroke(
-                    viewModel.recentlyAddedNodeId == node.id ? Color.orange : Color.black, 
+                    viewModel.recentlyAddedNodeId == node.id ? Color.orange : Color.black,
                     lineWidth: viewModel.recentlyAddedNodeId == node.id ? 4 : 2
                 )
                 .frame(width: 80, height: 60)
@@ -340,11 +343,26 @@ struct NodeView: View {
                     color: viewModel.recentlyAddedNodeId == node.id ? .orange : .clear,
                     radius: viewModel.recentlyAddedNodeId == node.id ? 8 : 0
                 )
-            
-            VStack(spacing: 4) {
+
+            VStack(spacing: 2) {
+                // ノード名（長押しで編集可能）
+                Text(node.name)
+                    .font(.caption2)
+                    .fontWeight(.medium)
+                    .lineLimit(1)
+                    .truncationMode(.tail)
+                    .frame(maxWidth: 75)
+                    .onLongPressGesture {
+                        if !isConnecting && !isDragging {
+                            editedName = node.name
+                            showingNameEditor = true
+                        }
+                    }
+
+                // ゲート種類
                 Text(node.type.displayName)
-                    .font(.caption)
-                    .fontWeight(.bold)
+                    .font(.caption2)
+                    .foregroundColor(.secondary)
                 
                 if node.type == .input {
                     Text(node.state ? "ON" : "OFF")
@@ -406,6 +424,15 @@ struct NodeView: View {
             }
         }
         .position(node.position)
+        .alert("ノード名を編集", isPresented: $showingNameEditor) {
+            TextField("ノード名", text: $editedName)
+            Button("キャンセル", role: .cancel) { }
+            Button("保存") {
+                viewModel.updateNodeName(id: node.id, name: editedName)
+            }
+        } message: {
+            Text("このノードの名前を入力してください")
+        }
         .onTapGesture { location in
             // ドラッグ中はタップ処理を無視
             if isDragging {

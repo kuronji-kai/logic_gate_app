@@ -8,7 +8,11 @@ enum TutorialStepType: String, Codable {
     case validation = "validation"    // 特定の条件を満たすまで進行不可
 }
 
-// チュートリアルの個別ステップ
+/**
+ * チュートリアルの個別ステップ
+ *
+ * 各ステップには説明、検証条件、ヒント、答え合わせ画像などが含まれます。
+ */
 struct TutorialStep: Identifiable, Codable {
     let id = UUID()
     let title: String
@@ -21,24 +25,44 @@ struct TutorialStep: Identifiable, Codable {
     let detailedGuidance: String?  // 詳細なガイダンス
     let visualGuides: [String]?  // 視覚的ガイドの説明
     let autoDemo: Bool  // 自動デモ実行可能か
+    let solutionImageName: String?  // 答え合わせ用の画像ファイル名
+    let solutionCircuit: CircuitDiagramData?  // 答え合わせ用の回路データ
 
     // CodingKeysでidを除外
     enum CodingKeys: String, CodingKey {
         case title, description, type, targetAction, highlightElements
-        case validationCriteria, hints, detailedGuidance, visualGuides, autoDemo
+        case validationCriteria, hints, detailedGuidance, visualGuides, autoDemo, solutionImageName, solutionCircuit
     }
     
+    /**
+     * TutorialStepの初期化
+     *
+     * - Parameter title: ステップのタイトル
+     * - Parameter description: ステップの説明
+     * - Parameter type: ステップの種類
+     * - Parameter targetAction: 期待される操作
+     * - Parameter highlightElements: ハイライトすべき要素
+     * - Parameter validationCriteria: 検証条件
+     * - Parameter hints: ヒントのリスト
+     * - Parameter detailedGuidance: 詳細なガイダンス
+     * - Parameter visualGuides: 視覚的ガイドの説明
+     * - Parameter autoDemo: 自動デモ実行可能か
+     * - Parameter solutionImageName: 答え合わせ用の画像ファイル名
+     * - Parameter solutionCircuit: 答え合わせ用の回路データ
+     */
     init(
-        title: String, 
-        description: String, 
-        type: TutorialStepType, 
-        targetAction: String?, 
-        highlightElements: [String], 
+        title: String,
+        description: String,
+        type: TutorialStepType,
+        targetAction: String?,
+        highlightElements: [String],
         validationCriteria: ValidationCriteria?,
         hints: [String] = [],
         detailedGuidance: String? = nil,
         visualGuides: [String]? = nil,
-        autoDemo: Bool = false
+        autoDemo: Bool = false,
+        solutionImageName: String? = nil,
+        solutionCircuit: CircuitDiagramData? = nil
     ) {
         self.title = title
         self.description = description
@@ -50,6 +74,8 @@ struct TutorialStep: Identifiable, Codable {
         self.detailedGuidance = detailedGuidance
         self.visualGuides = visualGuides
         self.autoDemo = autoDemo
+        self.solutionImageName = solutionImageName
+        self.solutionCircuit = solutionCircuit
     }
 }
 
