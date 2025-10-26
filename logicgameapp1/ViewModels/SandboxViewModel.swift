@@ -95,7 +95,11 @@ class SandboxViewModel: ObservableObject {
     func deleteSelectedNodes() {
         circuitViewModel.deleteSelectedNodes()
     }
-    
+
+    func connectSelectedNodes() -> Bool {
+        return circuitViewModel.connectSelectedNodes()
+    }
+
     func clearAll() {
         circuitViewModel.clearAll()
     }

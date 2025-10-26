@@ -115,7 +115,20 @@ struct TutorialSandboxView: View {
                     .foregroundColor(.primary)
                 
                 Spacer()
-                
+
+                // 接続ボタン
+                Button(action: {
+                    let _ = viewModel.connectSelectedNodes()
+                }) {
+                    HStack(spacing: 4) {
+                        Image(systemName: "link.circle")
+                        Text("接続")
+                    }
+                    .font(.caption)
+                    .foregroundColor(.blue)
+                }
+                .disabled(viewModel.selectedNodes.count != 2)
+
                 // ノード削除ボタン
                 Button(action: {
                     viewModel.deleteSelectedNodes()

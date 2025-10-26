@@ -110,16 +110,77 @@ class CircuitViewModel: ObservableObject {
      */
     func deleteSelectedNodes() {
         let nodesToDelete = selectedNodes
-        
+
         // 関連する接続を削除
         for nodeId in nodesToDelete {
             connectionManager.removeAllConnections(for: nodeId)
         }
-        
+
         // ノードを削除
         nodes.removeAll { nodesToDelete.contains($0.id) }
         selectedNodes.removeAll()
         calculateOutputs()
+    }
+
+    /**
+     * 選択された2つのノードを接続
+     *
+     * 選択されたノードが正確に2つの場合、自動的に接続方向を判定して接続します。
+     * - 出力を持つノード → 入力を持つノード
+     * - 入力ノード → 他のノード
+     *
+     * - Returns: 接続に成功した場合true、失敗した場合false
+     */
+    func connectSelectedNodes() -> Bool {
+        guard selectedNodes.count == 2 else { return false }
+
+        let selectedNodeArray = selectedNodes.compactMap { id in nodes.first { $0.id == id } }
+        guard selectedNodeArray.count == 2 else { return false }
+
+        let node1 = selectedNodeArray[0]
+        let node2 = selectedNodeArray[1]
+
+        // 接続方向を判定
+        var fromNode: LogicGateNode?
+        var toNode: LogicGateNode?
+
+        // 出力を持つノードから入力を持つノードへ接続
+        if node1.type.outputCount > 0 && node2.type.inputCount > 0 {
+            fromNode = node1
+            toNode = node2
+        } else if node2.type.outputCount > 0 && node1.type.inputCount > 0 {
+            fromNode = node2
+            toNode = node1
+        } else {
+            // 接続できない組み合わせ
+            return false
+        }
+
+        guard let from = fromNode, let to = toNode else { return false }
+
+        // 空いている入力スロットを探す
+        let usedSlots = connectionManager.connections.filter { $0.toNodeId == to.id }.map { $0.toInputIndex }
+        guard let availableSlot = (0..<to.type.inputCount).first(where: { !usedSlots.contains($0) }) else {
+            // 空きスロットがない
+            return false
+        }
+
+        // 接続を作成
+        let connection = LogicGateConnection(
+            fromNodeId: from.id,
+            toNodeId: to.id,
+            toInputIndex: availableSlot
+        )
+
+        do {
+            try connectionManager.addConnection(connection)
+            calculateOutputs()
+            selectedNodes.removeAll()
+            updateNodeSelectionState()
+            return true
+        } catch {
+            return false
+        }
     }
     
     /**

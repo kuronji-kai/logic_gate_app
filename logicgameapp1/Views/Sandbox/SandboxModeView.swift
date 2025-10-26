@@ -268,11 +268,16 @@ struct SandboxModeView: View {
                     }
                 }
                 
+                Button("接続") {
+                    let _ = viewModel.connectSelectedNodes()
+                }
+                .disabled(viewModel.selectedNodes.count != 2)
+
                 Button("削除") {
                     viewModel.deleteSelectedNodes()
                 }
                 .disabled(viewModel.selectedNodes.isEmpty)
-                
+
                 Button("接続削除") {
                     showingConnectionDeleteMenu = true
                 }
@@ -433,50 +438,14 @@ struct NodeView: View {
         } message: {
             Text("このノードの名前を入力してください")
         }
-        .onLongPressGesture(minimumDuration: 0.5) {
-            // 長押しで接続開始（出力を持つノードのみ）
-            if !viewModel.isConnecting && node.type.outputCount > 0 && !isDragging {
-                viewModel.startConnection(fromNodeId: node.id, isOutput: true)
-            }
-        }
-        .onTapGesture { location in
+        .onTapGesture {
             // ドラッグ中はタップ処理を無視
             if isDragging {
                 return
             }
-            
-            // 接続選択をリセット（ノードタップ時）
-            viewModel.resetConnectionSelection()
-            
-            // 出力スロット領域のタップかチェック（右端から20pt以内）
-            let nodeFrame = CGRect(x: node.position.x - 40, y: node.position.y - 30, width: 80, height: 60)
-            let outputSlotArea = CGRect(x: nodeFrame.maxX - 25, y: nodeFrame.minY, width: 25, height: nodeFrame.height)
-            
-            if node.type.outputCount > 0 && outputSlotArea.contains(location) {
-                if !viewModel.isConnecting {
-                    viewModel.startConnection(fromNodeId: node.id, isOutput: true)
-                }
-                return
-            }
-            
-            if viewModel.isConnecting {
-                // 接続中の場合、このノードに接続を試行
-                if node.type.inputCount > 0 {
-                    // 最初の空いている入力スロットを見つける
-                    let usedSlots = viewModel.connections.filter { $0.toNodeId == node.id }.map { $0.toInputIndex }
-                    if let availableSlot = (0..<node.type.inputCount).first(where: { !usedSlots.contains($0) }) {
-                        viewModel.finishConnection(toNodeId: node.id, isOutput: false, inputIndex: availableSlot)
-                    } else {
-                        viewModel.cancelConnection()
-                    }
-                } else {
-                    viewModel.cancelConnection()
-                }
-            } else {
-                // 接続中でない場合の通常の動作
-                // 通常タップは選択切り替え（接続は出力スロットタップまたは長押しで開始）
-                viewModel.toggleNodeSelection(id: node.id)
-            }
+
+            // 入力ノードのON/OFF切り替え領域を除いて、通常タップは選択切り替え
+            viewModel.toggleNodeSelection(id: node.id)
         }
     }
 }
