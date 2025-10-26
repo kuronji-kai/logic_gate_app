@@ -116,6 +116,19 @@ struct TutorialSandboxView: View {
                 
                 Spacer()
                 
+                // ノード削除ボタン
+                Button(action: {
+                    viewModel.deleteSelectedNodes()
+                }) {
+                    HStack(spacing: 4) {
+                        Image(systemName: "trash.circle")
+                        Text("削除")
+                    }
+                    .font(.caption)
+                    .foregroundColor(.red)
+                }
+                .disabled(viewModel.selectedNodes.isEmpty)
+
                 // 接続削除ボタン
                 Button(action: {
                     showingConnectionDeleteMenu = true
@@ -128,7 +141,7 @@ struct TutorialSandboxView: View {
                     .foregroundColor(.orange)
                 }
                 .disabled(viewModel.connections.isEmpty)
-                
+
                 // クリアボタン
                 Button(action: {
                     viewModel.clearAll()

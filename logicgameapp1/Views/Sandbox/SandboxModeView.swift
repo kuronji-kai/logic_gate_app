@@ -433,6 +433,12 @@ struct NodeView: View {
         } message: {
             Text("このノードの名前を入力してください")
         }
+        .onLongPressGesture(minimumDuration: 0.5) {
+            // 長押しで接続開始（出力を持つノードのみ）
+            if !viewModel.isConnecting && node.type.outputCount > 0 && !isDragging {
+                viewModel.startConnection(fromNodeId: node.id, isOutput: true)
+            }
+        }
         .onTapGesture { location in
             // ドラッグ中はタップ処理を無視
             if isDragging {
@@ -468,18 +474,8 @@ struct NodeView: View {
                 }
             } else {
                 // 接続中でない場合の通常の動作
-                if node.type == .input {
-                    // 入力ノードの場合、ON/OFF領域以外のタップで接続開始
-                    if node.type.outputCount > 0 {
-                        viewModel.startConnection(fromNodeId: node.id, isOutput: true)
-                    }
-                } else if node.type.outputCount > 0 {
-                    // 出力を持つノードの場合は接続開始
-                    viewModel.startConnection(fromNodeId: node.id, isOutput: true)
-                } else {
-                    // その他の場合は選択切り替え
-                    viewModel.toggleNodeSelection(id: node.id)
-                }
+                // 通常タップは選択切り替え（接続は出力スロットタップまたは長押しで開始）
+                viewModel.toggleNodeSelection(id: node.id)
             }
         }
     }
