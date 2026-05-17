@@ -21,17 +21,6 @@ struct TutorialContainerView: View {
         .navigationTitle("チュートリアル")
         .navigationBarTitleDisplayMode(.inline)
         .onAppear {
-            print("🎓 TutorialContainerView appeared - isActive: \(tutorialProgress.isActive)")
-            print("🎓 TutorialContainerView TutorialProgress instance: \(ObjectIdentifier(tutorialProgress))")
-            
-            // Ensure we have a valid tutorial state
-            if tutorialProgress.isActive {
-                print("🎓 Tutorial is active, current tutorial: \(tutorialProgress.currentTutorial?.title ?? "nil")")
-                print("🎓 Current step: \(tutorialProgress.currentStepIndex)")
-            } else {
-                print("🎓 ⚠️ WARNING: TutorialContainerView appeared but tutorial is not active!")
-            }
-            
             // Pass the tutorial progress to the sandbox view model
             sandboxVM.setTutorialProgress(tutorialProgress)
         }

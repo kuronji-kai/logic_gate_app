@@ -123,12 +123,20 @@ enum TutorialDifficulty: String, CaseIterable, Codable {
 
 // チュートリアル進行状況
 class TutorialProgress: ObservableObject {
+    private static let completedTutorialTitlesKey = "completedTutorialTitles"
+    
     @Published var currentTutorial: Tutorial?
     @Published var currentStepIndex: Int = 0
     @Published var isActive: Bool = false
     @Published var completedSteps: Set<UUID> = []
     @Published var completedTutorials: Set<UUID> = []
     @Published var hintsUsed: [UUID: Int] = [:]  // ステップごとのヒント使用回数
+    
+    private var completedTutorialTitles: Set<String> = []
+    
+    init() {
+        loadCompletedTutorials()
+    }
     
     var currentStep: TutorialStep? {
         guard let tutorial = currentTutorial,
@@ -142,18 +150,14 @@ class TutorialProgress: ObservableObject {
     }
     
     func startTutorial(_ tutorial: Tutorial) {
-        print("🎓 Starting tutorial: \(tutorial.title)")
-        print("🎓 TutorialProgress instance: \(ObjectIdentifier(self))")
         currentTutorial = tutorial
         currentStepIndex = 0
         isActive = true
         completedSteps.removeAll()
-        print("🎓 Tutorial state - isActive: \(isActive), currentStepIndex: \(currentStepIndex)")
         
         // Force a SwiftUI update notification
         DispatchQueue.main.async {
             self.objectWillChange.send()
-            print("🎓 ✅ Forced objectWillChange notification sent")
         }
     }
     
@@ -180,6 +184,8 @@ class TutorialProgress: ObservableObject {
     func completeTutorial() {
         if let tutorial = currentTutorial {
             completedTutorials.insert(tutorial.id)
+            completedTutorialTitles.insert(tutorial.title)
+            saveCompletedTutorials()
         }
         isActive = false
         currentTutorial = nil
@@ -190,5 +196,22 @@ class TutorialProgress: ObservableObject {
         isActive = false
         currentTutorial = nil
         currentStepIndex = 0
+    }
+    
+    private func loadCompletedTutorials() {
+        let savedTitles = UserDefaults.standard.stringArray(forKey: Self.completedTutorialTitlesKey) ?? []
+        completedTutorialTitles = Set(savedTitles)
+        completedTutorials = Set(
+            TutorialContent.allTutorials
+                .filter { completedTutorialTitles.contains($0.title) }
+                .map { $0.id }
+        )
+    }
+    
+    private func saveCompletedTutorials() {
+        UserDefaults.standard.set(
+            Array(completedTutorialTitles).sorted(),
+            forKey: Self.completedTutorialTitlesKey
+        )
     }
 }

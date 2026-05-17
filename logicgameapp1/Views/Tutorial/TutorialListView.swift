@@ -39,16 +39,11 @@ struct TutorialListView: View {
                                 tutorial: tutorial,
                                 isCompleted: tutorialProgress.completedTutorials.contains(tutorial.id),
                                 onStart: {
-                                    print("📚 Tutorial start button pressed for: \(tutorial.title)")
-                                    print("📚 TutorialProgress instance: \(ObjectIdentifier(tutorialProgress))")
-                                    
                                     // First dismiss the sheet, then start tutorial with a delay
                                     dismiss()
                                     
                                     DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) {
-                                        print("📚 Starting tutorial after sheet dismissal")
                                         tutorialProgress.startTutorial(tutorial)
-                                        print("📚 After start - isActive: \(tutorialProgress.isActive)")
                                     }
                                 }
                             )
@@ -75,16 +70,11 @@ struct TutorialListView: View {
                                 tutorial: tutorial,
                                 isCompleted: tutorialProgress.completedTutorials.contains(tutorial.id),
                                 onStart: {
-                                    print("📚 Tutorial start button pressed for: \(tutorial.title)")
-                                    print("📚 TutorialProgress instance: \(ObjectIdentifier(tutorialProgress))")
-                                    
                                     // First dismiss the sheet, then start tutorial with a delay
                                     dismiss()
                                     
                                     DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) {
-                                        print("📚 Starting tutorial after sheet dismissal")
                                         tutorialProgress.startTutorial(tutorial)
-                                        print("📚 After start - isActive: \(tutorialProgress.isActive)")
                                     }
                                 }
                             )
@@ -111,16 +101,11 @@ struct TutorialListView: View {
                                 tutorial: tutorial,
                                 isCompleted: tutorialProgress.completedTutorials.contains(tutorial.id),
                                 onStart: {
-                                    print("📚 Tutorial start button pressed for: \(tutorial.title)")
-                                    print("📚 TutorialProgress instance: \(ObjectIdentifier(tutorialProgress))")
-                                    
                                     // First dismiss the sheet, then start tutorial with a delay
                                     dismiss()
                                     
                                     DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) {
-                                        print("📚 Starting tutorial after sheet dismissal")
                                         tutorialProgress.startTutorial(tutorial)
-                                        print("📚 After start - isActive: \(tutorialProgress.isActive)")
                                     }
                                 }
                             )

@@ -16,6 +16,8 @@ struct TutorialSandboxView: View {
     @State private var draggedNodeId: UUID?
     @State private var initialDragPosition: CGPoint = .zero
     @State private var showingConnectionDeleteMenu = false
+    @State private var showingDeleteNodesConfirmation = false
+    @State private var showingClearConfirmation = false
     @State private var zoomScale: CGFloat = 1.0
     @State private var visibleRect: CGRect = CGRect(x: 0, y: 0, width: 400, height: 600)
     
@@ -103,6 +105,30 @@ struct TutorialSandboxView: View {
         .sheet(isPresented: $showingConnectionDeleteMenu) {
             TutorialConnectionDeleteMenuView(viewModel: viewModel)
         }
+        .confirmationDialog(
+            "\(viewModel.selectedNodes.count)個のノードを削除しますか？",
+            isPresented: $showingDeleteNodesConfirmation,
+            titleVisibility: .visible
+        ) {
+            Button("削除", role: .destructive) {
+                viewModel.deleteSelectedNodes()
+            }
+            Button("キャンセル", role: .cancel) {}
+        } message: {
+            Text("選択したノードと関連する接続線が削除されます。")
+        }
+        .confirmationDialog(
+            "回路をクリアしますか？",
+            isPresented: $showingClearConfirmation,
+            titleVisibility: .visible
+        ) {
+            Button("クリア", role: .destructive) {
+                viewModel.clearAll()
+            }
+            Button("キャンセル", role: .cancel) {}
+        } message: {
+            Text("配置したノードと接続線がすべて削除されます。")
+        }
     }
     
     private var compactToolbar: some View {
@@ -131,7 +157,7 @@ struct TutorialSandboxView: View {
 
                 // ノード削除ボタン
                 Button(action: {
-                    viewModel.deleteSelectedNodes()
+                    showingDeleteNodesConfirmation = true
                 }) {
                     HStack(spacing: 4) {
                         Image(systemName: "trash.circle")
@@ -157,7 +183,7 @@ struct TutorialSandboxView: View {
 
                 // クリアボタン
                 Button(action: {
-                    viewModel.clearAll()
+                    showingClearConfirmation = true
                 }) {
                     HStack(spacing: 4) {
                         Image(systemName: "trash")
@@ -166,6 +192,7 @@ struct TutorialSandboxView: View {
                     .font(.caption)
                     .foregroundColor(.red)
                 }
+                .disabled(viewModel.nodes.isEmpty && viewModel.connections.isEmpty)
             }
             .padding(.horizontal, 16)
             .padding(.vertical, 8)
@@ -609,6 +636,7 @@ struct TutorialConnectionItemView: View {
     let connection: LogicGateConnection
     let nodes: [LogicGateNode]
     let onDelete: () -> Void
+    @State private var showingDeleteConfirmation = false
     
     var body: some View {
         HStack(spacing: 16) {
@@ -654,7 +682,9 @@ struct TutorialConnectionItemView: View {
             Spacer()
             
             // 削除ボタン
-            Button(action: onDelete) {
+            Button(action: {
+                showingDeleteConfirmation = true
+            }) {
                 Image(systemName: "trash.fill")
                     .foregroundColor(.white)
                     .font(.system(size: 16))
@@ -662,6 +692,18 @@ struct TutorialConnectionItemView: View {
                     .background(Color.red)
                     .clipShape(Circle())
             }
+        }
+        .confirmationDialog(
+            "この接続線を削除しますか？",
+            isPresented: $showingDeleteConfirmation,
+            titleVisibility: .visible
+        ) {
+            Button("削除", role: .destructive) {
+                onDelete()
+            }
+            Button("キャンセル", role: .cancel) {}
+        } message: {
+            Text("選択した接続線が削除されます。")
         }
         .padding(16)
         .background(Color(.systemBackground))

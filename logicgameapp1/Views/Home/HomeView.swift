@@ -1,6 +1,7 @@
 import SwiftUI
 
 struct HomeView: View {
+    private let appTitle = "ロンリの泉！"
     @StateObject private var sharedTutorialProgress = TutorialProgress()
     @StateObject private var viewModel = SandboxViewModel()
     @State private var showingTutorialList = false
@@ -19,24 +20,27 @@ struct HomeView: View {
     }
     
     private var homeContent: some View {
-        VStack(spacing: 30) {
-            VStack(spacing: 20) {
-                Image(systemName: "cpu")
-                    .font(.system(size: 80))
-                    .foregroundColor(.blue)
+        ScrollView {
+            VStack(spacing: 30) {
+                VStack(spacing: 16) {
+                    Image(systemName: "cpu")
+                        .font(.system(size: 72))
+                        .foregroundColor(.blue)
+                    
+                    Text(appTitle)
+                        .font(.largeTitle)
+                        .fontWeight(.bold)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.75)
+                        .multilineTextAlignment(.center)
+                    
+                    Text("チュートリアルで基礎を学び、\n論理ゲートを自由に配置・接続して回路を作成")
+                        .font(.body)
+                        .foregroundColor(.secondary)
+                        .multilineTextAlignment(.center)
+                }
                 
-                Text("論理ゲート サンドボックス")
-                    .font(.largeTitle)
-                    .fontWeight(.bold)
-                    .multilineTextAlignment(.center)
-                
-                Text("チュートリアルで基礎を学び、\n論理ゲートを自由に配置・接続して回路を作成")
-                    .font(.body)
-                    .foregroundColor(.secondary)
-                    .multilineTextAlignment(.center)
-            }
-            
-            VStack(spacing: 16) {
+                VStack(spacing: 16) {
                     // チュートリアルボタン
                     Button(action: {
                         showingTutorialList = true
@@ -54,7 +58,7 @@ struct HomeView: View {
                                 HStack(spacing: 4) {
                                     Text("進捗:")
                                         .font(.caption)
-                                    Text("0/\(TutorialContent.allTutorials.count)")
+                                    Text("\(completedTutorialCount)/\(TutorialContent.allTutorials.count)")
                                         .font(.caption)
                                         .fontWeight(.semibold)
                                     Text("完了")
@@ -69,7 +73,7 @@ struct HomeView: View {
                                 Image(systemName: "chevron.right")
                                     .foregroundColor(.secondary)
                                 
-                                if false {
+                                if completedTutorialCount == TutorialContent.allTutorials.count {
                                     Image(systemName: "checkmark.circle.fill")
                                         .font(.caption)
                                         .foregroundColor(.white.opacity(0.9))
@@ -121,8 +125,6 @@ struct HomeView: View {
                     }
                 }
                 
-                Spacer()
-                
                 VStack(spacing: 8) {
                     Text("はじめに")
                         .font(.caption)
@@ -131,32 +133,25 @@ struct HomeView: View {
                         .font(.caption2)
                         .foregroundColor(.secondary)
                         .multilineTextAlignment(.center)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
             }
+            .padding(.vertical, 24)
             .padding(.horizontal, 20)
+        }
             .navigationTitle("")
             .navigationBarHidden(true)
             .onAppear {
-                // HomeView表示時にスロットデータを確認
-                print("🏠 HomeView appeared - TutorialProgress instance: \(ObjectIdentifier(sharedTutorialProgress))")
-                print("🏠 Initial isActive state: \(sharedTutorialProgress.isActive)")
-                
                 // ViewModelにsharedTutorialProgressを設定
                 viewModel.setTutorialProgress(sharedTutorialProgress)
             }
             .sheet(isPresented: $showingTutorialList) {
                 TutorialListView(tutorialProgress: sharedTutorialProgress)
                     .onDisappear {
-                        print("🏠 TutorialListView sheet dismissed")
-                        print("🏠 Current tutorial state - isActive: \(sharedTutorialProgress.isActive)")
                         // Check if a tutorial was started during the sheet presentation
                         if sharedTutorialProgress.isActive {
-                            print("🏠 Tutorial is active after sheet dismissal, triggering navigation")
                             DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
-                                print("🏠 Executing deferred navigation from sheet dismissal")
-                                print("🏠 Before setting: navigateToTutorialSandbox = \(navigateToTutorialSandbox)")
                                 navigateToTutorialSandbox = true
-                                print("🏠 After setting: navigateToTutorialSandbox = \(navigateToTutorialSandbox)")
                             }
                         }
                     }
@@ -164,9 +159,6 @@ struct HomeView: View {
             .fullScreenCover(isPresented: $navigateToTutorialSandbox) {
                 NavigationView {
                     TutorialContainerView(tutorialProgress: sharedTutorialProgress)
-                        .onAppear {
-                            print("🏠 ✅ TutorialContainerView appeared - Navigation successful!")
-                        }
                         .navigationBarTitleDisplayMode(.inline)
                         .toolbar {
                             ToolbarItem(placement: .navigationBarLeading) {
@@ -178,42 +170,31 @@ struct HomeView: View {
                         }
                 }
             }
-            .onChange(of: navigateToTutorialSandbox) { oldValue, newValue in
-                print("🏠 📱 NavigationLink state changed: navigateToTutorialSandbox = \(newValue)")
-            }
             .onChange(of: sharedTutorialProgress.isActive) { oldValue, isActive in
-                print("🏠 ⚡ onChange TRIGGERED - Tutorial isActive changed to: \(isActive)")
-                print("🏠 HomeView TutorialProgress instance: \(ObjectIdentifier(sharedTutorialProgress))")
                 if isActive {
-                    print("🏠 Starting navigation to sandbox")
                     showingTutorialList = false
                     DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
-                        print("🏠 Executing navigation...")
-                        print("🏠 Before onChange navigation: navigateToTutorialSandbox = \(navigateToTutorialSandbox)")
                         navigateToTutorialSandbox = true
-                        print("🏠 After onChange navigation: navigateToTutorialSandbox = \(navigateToTutorialSandbox)")
                     }
                 } else {
                     // Tutorial ended or was cancelled, reset navigation
-                    print("🏠 Tutorial ended, resetting navigation state")
                     navigateToTutorialSandbox = false
                 }
             }
-            .onChange(of: sharedTutorialProgress.currentStepIndex) { oldValue, stepIndex in
-                print("🏠 ⚡ Step index changed to: \(stepIndex)")
-            }
             .onChange(of: showingTutorialList) { oldValue, isShowing in
                 if !isShowing {
-                    print("🏠 Tutorial list sheet was dismissed")
                     // Check if tutorial was started
                     if sharedTutorialProgress.isActive {
-                        print("🏠 Tutorial is active after sheet dismissal, starting navigation")
                         DispatchQueue.main.asyncAfter(deadline: .now() + 0.2) {
                             navigateToTutorialSandbox = true
                         }
                     }
                 }
             }
+    }
+    
+    private var completedTutorialCount: Int {
+        sharedTutorialProgress.completedTutorials.count
     }
 }
 
@@ -222,6 +203,7 @@ struct SlotButton: View {
     let hasData: Bool
     let onLoad: () -> Void
     let onDelete: () -> Void
+    @State private var showingDeleteConfirmation = false
     
     var body: some View {
         VStack {
@@ -232,8 +214,20 @@ struct SlotButton: View {
                 .buttonStyle(PlainButtonStyle())
                 .contextMenu {
                     Button("削除", role: .destructive) {
+                        showingDeleteConfirmation = true
+                    }
+                }
+                .confirmationDialog(
+                    "スロット \(slotNumber + 1) を削除しますか？",
+                    isPresented: $showingDeleteConfirmation,
+                    titleVisibility: .visible
+                ) {
+                    Button("削除", role: .destructive) {
                         onDelete()
                     }
+                    Button("キャンセル", role: .cancel) {}
+                } message: {
+                    Text("保存したサンドボックスのデータが消えます。")
                 }
             } else {
                 SlotContent(slotNumber: slotNumber, hasData: hasData)
@@ -251,7 +245,7 @@ struct SlotContent: View {
     
     var body: some View {
         VStack(spacing: 8) {
-            Image(systemName: hasData ? "doc.fill" : "doc")
+            Image(systemName: hasData ? "folder.fill" : "folder")
                 .font(.title2)
                 .foregroundColor(hasData ? .blue : .gray)
             
@@ -259,7 +253,7 @@ struct SlotContent: View {
                 .font(.caption)
                 .fontWeight(.medium)
             
-            Text(hasData ? "データあり" : "空")
+            Text(hasData ? "保存済み" : "未保存")
                 .font(.caption2)
                 .foregroundColor(.secondary)
         }

@@ -43,14 +43,12 @@ struct TutorialModeView: View {
             TutorialListView(tutorialProgress: sandboxViewModel.tutorialProgress)
         }
         .onChange(of: sandboxViewModel.tutorialProgress.isActive) { oldValue, isActive in
-            print("🎓 Tutorial isActive changed to: \(isActive)")
             if isActive {
                 showingTutorialList = false
                 navigateToSandbox = true
             }
         }
         .onAppear {
-            print("🎓 TutorialModeView appeared")
             showingTutorialList = true
         }
     }
