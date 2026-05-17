@@ -8,6 +8,10 @@ struct NamedSaveView: View {
     @State private var savedCircuits: [SavedCircuit] = []
     @State private var showingNameInput = false
     @State private var selectedCircuit: SavedCircuit?
+    @State private var pendingLoadCircuit: SavedCircuit?
+    @State private var pendingDeleteCircuit: SavedCircuit?
+    @State private var showingLoadConfirmation = false
+    @State private var showingDeleteConfirmation = false
     
     var body: some View {
         NavigationView {
@@ -76,10 +80,11 @@ struct NamedSaveView: View {
                                     SavedCircuitRow(
                                         circuit: circuit,
                                         onLoad: {
-                                            loadCircuit(circuit)
+                                            requestLoadCircuit(circuit)
                                         },
                                         onDelete: {
-                                            deleteCircuit(circuit)
+                                            pendingDeleteCircuit = circuit
+                                            showingDeleteConfirmation = true
                                         }
                                     )
                                 }
@@ -112,6 +117,40 @@ struct NamedSaveView: View {
             Button("キャンセル", role: .cancel) {}
         } message: {
             Text("回路に分かりやすい名前をつけてください")
+        }
+        .confirmationDialog(
+            "「\(pendingLoadCircuitName)」を読み込みますか？",
+            isPresented: $showingLoadConfirmation,
+            titleVisibility: .visible
+        ) {
+            Button("読み込む", role: .destructive) {
+                if let circuit = pendingLoadCircuit {
+                    loadCircuit(circuit)
+                }
+                pendingLoadCircuit = nil
+            }
+            Button("キャンセル", role: .cancel) {
+                pendingLoadCircuit = nil
+            }
+        } message: {
+            Text("現在の回路は読み込んだデータで置き換わります。必要なら先に保存してください。")
+        }
+        .confirmationDialog(
+            "「\(pendingDeleteCircuitName)」を削除しますか？",
+            isPresented: $showingDeleteConfirmation,
+            titleVisibility: .visible
+        ) {
+            Button("削除", role: .destructive) {
+                if let circuit = pendingDeleteCircuit {
+                    deleteCircuit(circuit)
+                }
+                pendingDeleteCircuit = nil
+            }
+            Button("キャンセル", role: .cancel) {
+                pendingDeleteCircuit = nil
+            }
+        } message: {
+            Text("保存した回路データが削除されます。")
         }
     }
     
@@ -147,6 +186,15 @@ struct NamedSaveView: View {
         dismiss()
     }
     
+    private func requestLoadCircuit(_ circuit: SavedCircuit) {
+        if currentCircuitIsEmpty {
+            loadCircuit(circuit)
+        } else {
+            pendingLoadCircuit = circuit
+            showingLoadConfirmation = true
+        }
+    }
+    
     private func deleteCircuit(_ circuit: SavedCircuit) {
         var circuits = savedCircuits
         circuits.removeAll { $0.id == circuit.id }
@@ -169,6 +217,18 @@ struct NamedSaveView: View {
     private func saveSavedCircuitsToStorage(_ circuits: [SavedCircuit]) {
         guard let data = try? JSONEncoder().encode(circuits) else { return }
         UserDefaults.standard.set(data, forKey: "SavedCircuits")
+    }
+    
+    private var currentCircuitIsEmpty: Bool {
+        viewModel.nodes.isEmpty && viewModel.connections.isEmpty
+    }
+    
+    private var pendingLoadCircuitName: String {
+        pendingLoadCircuit?.name ?? ""
+    }
+    
+    private var pendingDeleteCircuitName: String {
+        pendingDeleteCircuit?.name ?? ""
     }
 }
 

@@ -20,6 +20,13 @@ struct SandboxModeView: View {
     @State private var showingConnectionDeleteMenu = false
     @State private var showingTruthTable = false
     @State private var showingNamedSave = false
+    @State private var showingOverwriteConfirmation = false
+    @State private var showingLoadConfirmation = false
+    @State private var showingDeleteNodesConfirmation = false
+    @State private var showingClearConfirmation = false
+    @State private var pendingSaveSlot: Int?
+    @State private var pendingLoadSlot: Int?
+    @State private var persistenceErrorMessage: String?
     @State private var showSignalAnimation = false
     @State private var zoomScale: CGFloat = 1.0
     @State private var visibleRect: CGRect = CGRect(x: 0, y: 0, width: 400, height: 600)
@@ -253,7 +260,12 @@ struct SandboxModeView: View {
                     Section("クイック保存") {
                         ForEach(0..<5) { slot in
                             Button("スロット \(slot + 1)") {
-                                viewModel.saveToSlot(slot)
+                                if viewModel.hasDataInSlot(slot) {
+                                    pendingSaveSlot = slot
+                                    showingOverwriteConfirmation = true
+                                } else {
+                                    saveSlot(slot)
+                                }
                             }
                         }
                     }
@@ -262,7 +274,7 @@ struct SandboxModeView: View {
                 Menu("ロード") {
                     ForEach(0..<5) { slot in
                         Button("スロット \(slot + 1)") {
-                            viewModel.loadFromSlot(slot)
+                            loadSlot(slot)
                         }
                         .disabled(!viewModel.hasDataInSlot(slot))
                     }
@@ -274,7 +286,7 @@ struct SandboxModeView: View {
                 .disabled(viewModel.selectedNodes.count != 2)
 
                 Button("削除") {
-                    viewModel.deleteSelectedNodes()
+                    showingDeleteNodesConfirmation = true
                 }
                 .disabled(viewModel.selectedNodes.isEmpty)
 
@@ -284,8 +296,9 @@ struct SandboxModeView: View {
                 .disabled(viewModel.connections.isEmpty)
                 
                 Button("クリア") {
-                    viewModel.clearAll()
+                    showingClearConfirmation = true
                 }
+                .disabled(viewModel.nodes.isEmpty && viewModel.connections.isEmpty)
                 
                 Button("真理値表") {
                     showingTruthTable = true
@@ -305,7 +318,7 @@ struct SandboxModeView: View {
         .navigationBarTitleDisplayMode(.inline)
         .onAppear {
             if let slot = slotNumber {
-                viewModel.loadFromSlot(slot)
+                performLoadFromSlot(slot)
             }
         }
         .sheet(isPresented: $showingTutorialList) {
@@ -320,6 +333,117 @@ struct SandboxModeView: View {
         .sheet(isPresented: $showingNamedSave) {
             NamedSaveView(viewModel: viewModel)
         }
+        .confirmationDialog(
+            "スロット \(overwriteSlotDisplayName) に上書き保存しますか？",
+            isPresented: $showingOverwriteConfirmation,
+            titleVisibility: .visible
+        ) {
+            Button("上書き保存", role: .destructive) {
+                if let slot = pendingSaveSlot {
+                    saveSlot(slot)
+                }
+                pendingSaveSlot = nil
+            }
+            Button("キャンセル", role: .cancel) {
+                pendingSaveSlot = nil
+            }
+        } message: {
+            Text("このスロットの保存済みデータが現在の回路で置き換わります。")
+        }
+        .confirmationDialog(
+            "スロット \(loadSlotDisplayName) をロードしますか？",
+            isPresented: $showingLoadConfirmation,
+            titleVisibility: .visible
+        ) {
+            Button("ロード", role: .destructive) {
+                if let slot = pendingLoadSlot {
+                    performLoadFromSlot(slot)
+                }
+                pendingLoadSlot = nil
+            }
+            Button("キャンセル", role: .cancel) {
+                pendingLoadSlot = nil
+            }
+        } message: {
+            Text("現在の回路は読み込んだデータで置き換わります。必要なら先に保存してください。")
+        }
+        .confirmationDialog(
+            "\(viewModel.selectedNodes.count)個のノードを削除しますか？",
+            isPresented: $showingDeleteNodesConfirmation,
+            titleVisibility: .visible
+        ) {
+            Button("削除", role: .destructive) {
+                viewModel.deleteSelectedNodes()
+            }
+            Button("キャンセル", role: .cancel) {}
+        } message: {
+            Text("選択したノードと関連する接続線が削除されます。")
+        }
+        .confirmationDialog(
+            "回路をクリアしますか？",
+            isPresented: $showingClearConfirmation,
+            titleVisibility: .visible
+        ) {
+            Button("クリア", role: .destructive) {
+                viewModel.clearAll()
+            }
+            Button("キャンセル", role: .cancel) {}
+        } message: {
+            Text("配置したノードと接続線がすべて削除されます。")
+        }
+        .alert(
+            "保存・読み込みエラー",
+            isPresented: Binding(
+                get: { persistenceErrorMessage != nil },
+                set: { isPresented in
+                    if !isPresented {
+                        persistenceErrorMessage = nil
+                        viewModel.persistenceViewModel.clearLastResult()
+                    }
+                }
+            )
+        ) {
+            Button("OK", role: .cancel) {}
+        } message: {
+            Text(persistenceErrorMessage ?? "")
+        }
+    }
+    
+    private var overwriteSlotDisplayName: String {
+        guard let pendingSaveSlot else { return "" }
+        return "\(pendingSaveSlot + 1)"
+    }
+    
+    private var loadSlotDisplayName: String {
+        guard let pendingLoadSlot else { return "" }
+        return "\(pendingLoadSlot + 1)"
+    }
+    
+    private var currentCircuitIsEmpty: Bool {
+        viewModel.nodes.isEmpty && viewModel.connections.isEmpty
+    }
+    
+    private func loadSlot(_ slot: Int) {
+        if currentCircuitIsEmpty {
+            performLoadFromSlot(slot)
+        } else {
+            pendingLoadSlot = slot
+            showingLoadConfirmation = true
+        }
+    }
+    
+    private func saveSlot(_ slot: Int) {
+        viewModel.saveToSlot(slot)
+        updatePersistenceErrorMessage()
+    }
+    
+    private func performLoadFromSlot(_ slot: Int) {
+        viewModel.loadFromSlot(slot)
+        updatePersistenceErrorMessage()
+    }
+    
+    private func updatePersistenceErrorMessage() {
+        persistenceErrorMessage = viewModel.lastErrorMessage
     }
 }
 
@@ -590,6 +714,7 @@ struct ConnectionItemView: View {
     let connection: LogicGateConnection
     let nodes: [LogicGateNode]
     let onDelete: () -> Void
+    @State private var showingDeleteConfirmation = false
     
     var body: some View {
         HStack(spacing: 16) {
@@ -635,7 +760,9 @@ struct ConnectionItemView: View {
             Spacer()
             
             // 削除ボタン
-            Button(action: onDelete) {
+            Button(action: {
+                showingDeleteConfirmation = true
+            }) {
                 Image(systemName: "trash.fill")
                     .foregroundColor(.white)
                     .font(.system(size: 16))
@@ -643,6 +770,18 @@ struct ConnectionItemView: View {
                     .background(Color.red)
                     .clipShape(Circle())
             }
+        }
+        .confirmationDialog(
+            "この接続線を削除しますか？",
+            isPresented: $showingDeleteConfirmation,
+            titleVisibility: .visible
+        ) {
+            Button("削除", role: .destructive) {
+                onDelete()
+            }
+            Button("キャンセル", role: .cancel) {}
+        } message: {
+            Text("選択した接続線が削除されます。")
         }
         .padding(16)
         .background(Color(.systemBackground))

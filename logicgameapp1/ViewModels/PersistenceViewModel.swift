@@ -117,10 +117,17 @@ class PersistenceViewModel: ObservableObject {
      * - Parameter slotNumber: クリア対象スロット番号
      */
     func clearSlot(_ slotNumber: Int) {
+        lastSaveResult = nil
+        
         do {
             try repository.clearSlot(slotNumber)
+            lastSaveResult = .success(())
         } catch {
-            print("Failed to clear slot \(slotNumber): \(error)")
+            if let persistenceError = error as? PersistenceError {
+                lastSaveResult = .failure(persistenceError)
+            } else {
+                lastSaveResult = .failure(.encodingFailed)
+            }
         }
     }
     
