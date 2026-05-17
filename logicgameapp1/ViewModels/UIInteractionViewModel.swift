@@ -122,12 +122,9 @@ class UIInteractionViewModel: ObservableObject {
         
         do {
             try connectionManager.addConnection(connection)
-            #if DEBUG
-            print("🔗 接続追加: \(connectionState.connectionStart.nodeId) → \(toNodeId) (入力\(targetInputIndex))")
-            #endif
             circuitViewModel?.calculateOutputs()
         } catch {
-            print("❌ 接続追加失敗: \(error)")
+            return
         }
     }
     
@@ -148,7 +145,7 @@ class UIInteractionViewModel: ObservableObject {
             try connectionManager.removeConnection(withId: connectionId)
             circuitViewModel?.calculateOutputs()
         } catch {
-            print("Failed to delete connection: \(error)")
+            return
         }
     }
     

@@ -49,9 +49,6 @@ class DefaultLogicCalculationEngine: LogicCalculationEngine {
         // 入力ノードの初期状態を設定
         for node in nodes where node.type == .input {
             nodeStates[node.id] = node.state
-            #if DEBUG
-            print("🔵 [初期化] 入力ノード '\(node.name)': \(node.state)")
-            #endif
         }
 
         var changed = true
@@ -61,55 +58,21 @@ class DefaultLogicCalculationEngine: LogicCalculationEngine {
             changed = false
             iterations += 1
 
-            #if DEBUG
-            print("🔄 [反復 \(iterations)] 回路計算開始")
-            #endif
-
             for node in nodes where node.type != .input {
                 let inputs = getInputsForNode(node.id, from: connections, using: nodeStates)
 
-                #if DEBUG
-                let inputStr = inputs.map { $0 ? "1" : "0" }.joined(separator: ", ")
-                print("  📊 ノード '\(node.name)' (\(node.type.displayName)): 入力=[\(inputStr)]", terminator: "")
-                #endif
-
                 if let newState = node.type.calculate(inputs: inputs) {
-                    let oldState = nodeStates[node.id]
-
                     if nodeStates[node.id] != newState {
                         nodeStates[node.id] = newState
                         changed = true
-
-                        #if DEBUG
-                        print(" → 出力: \(oldState?.description ?? "nil") → \(newState) ✨")
-                        #endif
-                    } else {
-                        #if DEBUG
-                        print(" → 出力: \(newState) (変化なし)")
-                        #endif
                     }
-                } else {
-                    #if DEBUG
-                    print(" → 出力: nil (計算不可)")
-                    #endif
                 }
             }
         }
 
-        #if DEBUG
-        if iterations >= maxIterations {
-            print("⚠️ 最大反復回数に到達: 循環参照の可能性があります")
-        } else {
-            print("✅ 回路計算完了: \(iterations)回の反復で安定")
-        }
-        #endif
-
         // 未計算ノードの状態を設定
         for node in nodes where node.type != .input && nodeStates[node.id] == nil {
             nodeStates[node.id] = false
-            #if DEBUG
-            print("⚪️ 未接続ノード '\(node.name)': false (デフォルト)")
-            #endif
         }
 
         return nodeStates

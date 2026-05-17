@@ -247,9 +247,6 @@ class CircuitViewModel: ObservableObject {
     func toggleInputState(nodeId: UUID) {
         if let index = nodes.firstIndex(where: { $0.id == nodeId && $0.type == .input }) {
             nodes[index].state.toggle()
-            #if DEBUG
-            print("🎛️ 入力ノード '\(nodes[index].name)' の状態変更: \(nodes[index].state)")
-            #endif
             calculateOutputs()
         }
     }
